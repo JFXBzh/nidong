@@ -1,0 +1,39 @@
+{
+  "companion_levels": [
+    {
+      "level": 1,
+      "min_total_energy": 0,
+      "stage_names": { "tree": "种子", "pet": "幼崽" },
+      "achievement_id": null
+    },
+    {
+      "level": 2,
+      "min_total_energy": 100,
+      "stage_names": { "tree": "破土", "pet": "学步" },
+      "achievement_id": "A08"
+    },
+    {
+      "level": 3,
+      "min_total_energy": 300,
+      "stage_names": { "tree": "萌芽", "pet": "少年" },
+      "achievement_id": null
+    },
+    {
+      "level": 4,
+      "min_total_energy": 600,
+      "stage_names": { "tree": "枝繁叶茂", "pet": "壮硕" },
+      "achievement_id": "A09"
+    },
+    {
+      "level": 5,
+      "min_total_energy": 1000,
+      "stage_names": { "tree": "参天大树", "pet": "完全体" },
+      "achievement_id": "A10"
+    }
+  ],
+  "miss_you_state": {
+    "trigger_days_inactive": 7,
+    "affects_energy": false,
+    "affects_level": false
+  }
+}

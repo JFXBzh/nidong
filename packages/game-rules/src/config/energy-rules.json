@@ -1,0 +1,57 @@
+{
+  "energy_rules": [
+    {
+      "id": "E01",
+      "code": "checkin_base",
+      "amount": 10,
+      "source": "checkin",
+      "conditions": { "daily_checkin_index": [1, 2] }
+    },
+    {
+      "id": "E02",
+      "code": "checkin_diminished",
+      "amount": 5,
+      "source": "checkin",
+      "conditions": { "daily_checkin_index": [3] }
+    },
+    {
+      "id": "E03",
+      "code": "checkin_with_goal",
+      "amount": 15,
+      "source": "goal_checkin",
+      "priority": 100,
+      "conditions": { "has_active_goal": true },
+      "replaces": ["E01", "E02", "E06"]
+    },
+    {
+      "id": "E04",
+      "code": "goal_complete",
+      "amount": 50,
+      "source": "goal_complete",
+      "conditions": { "goal_completion_rate": 1.0 },
+      "recipient": "both_users"
+    },
+    {
+      "id": "E05",
+      "code": "duo_same_day_bonus",
+      "amount": 20,
+      "source": "duo_bonus",
+      "conditions": { "both_checked_in_today": true },
+      "recipient": "both_users"
+    },
+    {
+      "id": "E06",
+      "code": "first_checkin_ever",
+      "amount": 20,
+      "source": "checkin",
+      "priority": 90,
+      "conditions": { "is_first_checkin_ever": true },
+      "replaces": ["E01"]
+    }
+  ],
+  "anti_abuse": {
+    "min_checkin_interval_minutes": 30,
+    "max_daily_energy_checkins": 3,
+    "max_daily_checkins_unlimited": true
+  }
+}

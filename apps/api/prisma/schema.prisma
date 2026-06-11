@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CoupleStatus {
+  pending
+  active
+  dissolved
+}
+
+enum CompanionType {
+  tree
+  pet
+}
+
+enum PetVariant {
+  shiba
+  blob
+}
+
+enum CompanionStatus {
+  active
+  archived
+}
+
+enum GoalStatus {
+  pending
+  in_progress
+  completed
+  incomplete
+  rejected
+  revoked
+  ended
+}
+
+enum CheckInType {
+  photo
+  quick
+}
+
+enum EnergySource {
+  checkin
+  goal_checkin
+  goal_complete
+  duo_bonus
+}
+
+enum AchievementCategory {
+  personal
+  relationship
+  companion
+}
+
+model User {
+  id              String   @id @default(cuid())
+  wechatOpenid    String   @unique @map("wechat_openid")
+  wechatUnionid   String?  @map("wechat_unionid")
+  nickname        String
+  avatarUrl       String?  @map("avatar_url")
+  phone           String?
+  settings        Json     @default("{}")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  couplesAsA      Couple[] @relation("UserA")
+  couplesAsB      Couple[] @relation("UserB")
+  goalsCreated    Goal[]   @relation("GoalCreator")
+  goalsAssigned   Goal[]   @relation("GoalAssignee")
+  checkIns        CheckIn[]
+  energyLogs      EnergyLog[]
+  achievements    UserAchievement[]
+
+  @@map("users")
+}
+
+model Couple {
+  id          String       @id @default(cuid())
+  userAId     String       @map("user_a_id")
+  userBId     String?      @map("user_b_id")
+  status      CoupleStatus @default(pending)
+  inviteCode  String?      @unique @map("invite_code")
+  invitedBy   String?      @map("invited_by")
+  boundAt     DateTime?    @map("bound_at")
+  dissolvedAt DateTime?    @map("dissolved_at")
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  userA       User         @relation("UserA", fields: [userAId], references: [id])
+  userB       User?        @relation("UserB", fields: [userBId], references: [id])
+  companion   Companion?
+  goals       Goal[]
+  checkIns    CheckIn[]
+  energyLogs  EnergyLog[]
+
+  @@map("couples")
+}
+
+model Companion {
+  id           String          @id @default(cuid())
+  coupleId     String          @unique @map("couple_id")
+  type         CompanionType
+  petVariant   PetVariant?     @map("pet_variant")
+  name         String
+  level        Int             @default(1)
+  totalEnergy  Int             @default(0) @map("total_energy")
+  status       CompanionStatus @default(active)
+  createdAt    DateTime        @default(now()) @map("created_at")
+  archivedAt   DateTime?       @map("archived_at")
+
+  couple       Couple          @relation(fields: [coupleId], references: [id])
+  energyLogs   EnergyLog[]
+
+  @@map("companions")
+}
+
+model Goal {
+  id             String     @id @default(cuid())
+  coupleId       String     @map("couple_id")
+  creatorId      String     @map("creator_id")
+  assigneeId     String     @map("assignee_id")
+  sportType      String     @map("sport_type")
+  targetCount    Int        @map("target_count")
+  periodDays     Int        @map("period_days")
+  startDate      DateTime   @map("start_date")
+  endDate        DateTime   @map("end_date")
+  message        String?
+  status         GoalStatus @default(pending)
+  acceptedAt     DateTime?  @map("accepted_at")
+  rejectedReason String?    @map("rejected_reason")
+  createdAt      DateTime   @default(now()) @map("created_at")
+
+  couple         Couple     @relation(fields: [coupleId], references: [id])
+  creator        User       @relation("GoalCreator", fields: [creatorId], references: [id])
+  assignee       User       @relation("GoalAssignee", fields: [assigneeId], references: [id])
+  checkIns       CheckIn[]
+
+  @@map("goals")
+}
+
+model CheckIn {
+  id              String      @id @default(cuid())
+  userId          String      @map("user_id")
+  coupleId        String      @map("couple_id")
+  goalId          String?     @map("goal_id")
+  type            CheckInType
+  photoUrl        String?     @map("photo_url")
+  sportType       String      @map("sport_type")
+  durationMinutes Int?        @map("duration_minutes")
+  note            String?
+  checkedAt       DateTime    @map("checked_at")
+  energyAwarded   Int         @default(0) @map("energy_awarded")
+  createdAt       DateTime    @default(now()) @map("created_at")
+
+  user            User        @relation(fields: [userId], references: [id])
+  couple          Couple      @relation(fields: [coupleId], references: [id])
+  goal            Goal?       @relation(fields: [goalId], references: [id])
+
+  @@map("check_ins")
+}
+
+model EnergyLog {
+  id           String       @id @default(cuid())
+  companionId  String       @map("companion_id")
+  userId       String       @map("user_id")
+  coupleId     String       @map("couple_id")
+  source       EnergySource
+  ruleId       String?      @map("rule_id")
+  amount       Int
+  refId        String?      @map("ref_id")
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  companion    Companion    @relation(fields: [companionId], references: [id])
+  user         User         @relation(fields: [userId], references: [id])
+  couple       Couple       @relation(fields: [coupleId], references: [id])
+
+  @@map("energy_logs")
+}
+
+model Achievement {
+  id          String              @id @default(cuid())
+  code        String              @unique
+  name        String
+  description String
+  category    AchievementCategory
+  rarity      String
+  version     String              @default("mvp")
+  sortOrder   Int                 @map("sort_order")
+  triggerJson Json                @map("trigger_json")
+
+  users       UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  id            String   @id @default(cuid())
+  userId        String   @map("user_id")
+  achievementId String   @map("achievement_id")
+  unlockedAt    DateTime @default(now()) @map("unlocked_at")
+
+  user          User        @relation(fields: [userId], references: [id])
+  achievement   Achievement @relation(fields: [achievementId], references: [id])
+
+  @@unique([userId, achievementId])
+  @@map("user_achievements")
+}

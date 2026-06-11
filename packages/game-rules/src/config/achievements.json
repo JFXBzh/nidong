@@ -1,0 +1,94 @@
+{
+  "achievements": [
+    {
+      "id": "A01",
+      "code": "first_checkin",
+      "name": "第一次动起来",
+      "category": "personal",
+      "rarity": "common",
+      "version": "mvp",
+      "trigger": { "type": "event_count", "event": "checkin_valid", "operator": ">=", "value": 1, "scope": "user" }
+    },
+    {
+      "id": "A02",
+      "code": "driven_by_partner",
+      "name": "被 TA 带动",
+      "category": "relationship",
+      "rarity": "common",
+      "version": "mvp",
+      "trigger": { "type": "goal_complete", "creator_is_partner": true, "first_only": true, "scope": "user" }
+    },
+    {
+      "id": "A03",
+      "code": "drive_partner",
+      "name": "带动 TA",
+      "category": "relationship",
+      "rarity": "common",
+      "version": "mvp",
+      "trigger": { "type": "partner_goal_complete", "goal_creator_is_self": true, "first_only": true, "scope": "user" }
+    },
+    {
+      "id": "A04",
+      "code": "streak_3",
+      "name": "连续 3 天",
+      "category": "personal",
+      "rarity": "common",
+      "version": "mvp",
+      "trigger": { "type": "streak", "streak_type": "personal", "operator": ">=", "value": 3, "scope": "user" }
+    },
+    {
+      "id": "A05",
+      "code": "streak_7",
+      "name": "连续 7 天",
+      "category": "personal",
+      "rarity": "rare",
+      "version": "mvp",
+      "trigger": { "type": "streak", "streak_type": "personal", "operator": ">=", "value": 7, "scope": "user" }
+    },
+    {
+      "id": "A06",
+      "code": "duo_same_day",
+      "name": "双人同心",
+      "category": "relationship",
+      "rarity": "common",
+      "version": "mvp",
+      "trigger": { "type": "duo_same_day_checkin", "first_only": true, "scope": "couple" }
+    },
+    {
+      "id": "A07",
+      "code": "goal_perfect",
+      "name": "周满贯",
+      "category": "personal",
+      "rarity": "rare",
+      "version": "mvp",
+      "trigger": { "type": "goal_complete", "completion_rate": 1.0, "first_only": false, "scope": "user" }
+    },
+    {
+      "id": "A08",
+      "code": "companion_lv2",
+      "name": "初次成长",
+      "category": "companion",
+      "rarity": "common",
+      "version": "mvp",
+      "trigger": { "type": "companion_level", "operator": ">=", "value": 2, "scope": "couple" }
+    },
+    {
+      "id": "A09",
+      "code": "companion_lv4",
+      "name": "一起养大",
+      "category": "companion",
+      "rarity": "rare",
+      "version": "mvp",
+      "trigger": { "type": "companion_level", "operator": ">=", "value": 4, "scope": "couple" }
+    },
+    {
+      "id": "A10",
+      "code": "companion_lv5",
+      "name": "养成满级",
+      "category": "companion",
+      "rarity": "epic",
+      "version": "mvp",
+      "trigger": { "type": "companion_level", "operator": ">=", "value": 5, "scope": "couple" }
+    }
+  ]
+}

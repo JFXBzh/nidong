@@ -1,0 +1,11 @@
+{
+  "onboarding": [
+    { "id": "T001", "order": 1, "code": "bind_couple", "name": "成为搭档", "action": "couple_bind", "target": 1 },
+    { "id": "T002", "order": 2, "code": "select_companion", "name": "领养小伙伴", "action": "companion_confirm", "target": 1 },
+    { "id": "T003", "order": 3, "code": "create_goal", "name": "定个小目标", "action": "goal_create", "target": 1 },
+    { "id": "T004", "order": 4, "code": "first_checkin", "name": "第一次动起来", "action": "checkin_valid", "target": 1, "energy_rule_id": "E06" },
+    { "id": "T005", "order": 5, "code": "partner_view", "name": "让 TA 看见", "action": "partner_view_checkin", "target": 1 },
+    { "id": "T006", "order": 6, "code": "energy_30", "name": "喂饱小伙伴", "action": "energy_gained_total", "target": 30 },
+    { "id": "T007", "order": 7, "code": "grow_or_week", "name": "养成初体验", "action": "companion_lv2_or_days_7", "target": 1 }
+  ]
+}
