@@ -1,0 +1,17 @@
+@import "../../app.scss";
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.btn {
+  border-radius: 48px;
+  font-size: 30px;
+
+  &.primary {
+    background: #ff6b6b;
+    color: #fff;
+  }
+}

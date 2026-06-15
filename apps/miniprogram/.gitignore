@@ -1,0 +1,5 @@
+dist/
+.swc/
+node_modules/
+*.local
+project.private.config.json

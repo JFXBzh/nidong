@@ -106,7 +106,8 @@
 
 | 层级 | 选型 | 备选 | 决策理由 |
 |------|------|------|----------|
-| **移动端** | **React Native + Expo (Dev Client)** | Flutter、原生双端 | 单人全栈；TS 与后端共享类型；Expo 加速 MVP；Lottie/Rive 满足养成动画 |
+| **移动端 App** | **React Native + Expo (Dev Client)** | Flutter、原生双端 | 单人全栈；TS 与后端共享类型；Expo 加速 MVP |
+| **微信小程序** | **Taro 3 + React + TypeScript** | 原生 WXML、uni-app | 与 App 同用 React/TS；Monorepo 共享 `packages/*`；微信生态原生 API |
 | **移动端状态** | **Zustand** + React Query (TanStack Query) | Redux Toolkit | 轻量；服务端状态与本地 UI 状态分离 |
 | **移动端导航** | **Expo Router** (file-based) | React Navigation 手写 | 与 PRD 页面清单一一映射，Deep Link 开箱即用 |
 | **移动端 UI** | **Tamagui** 或 **NativeWind** | 自研组件库 | 设计 token 统一；双端一致 |
@@ -119,7 +120,7 @@
 | **消息队列** | **BullMQ (Redis)** | — | MVP 够用；打卡后异步推送/成就；无需引入 Kafka |
 | **API 风格** | **REST JSON** | GraphQL | 资源清晰；移动端场景简单；MVP 迭代快 |
 | **实时性** | **轮询 + 下拉刷新**（MVP） | WebSocket | PRD 要求 ≤3s 刷新即可；v1.2 可加 WS 推送看板 |
-| **推送** | **极光推送 JPush** | 友盟、个推 | 双端统一 SDK；厂商通道适配 |
+| **推送** | **极光推送 JPush**（App）+ **微信订阅消息**（小程序） | 友盟、个推 | App 厂商通道；小程序 SM01–SM09 模板 |
 | **埋点** | **自建事件表** + 可选 **GrowingIO/神策** | — | MVP 核心事件入库；后期接专业分析 |
 | **Monorepo** | **Turborepo + pnpm** | Nx | apps + packages 清晰拆分 |
 | **容器化** | **Docker** | — | 本地与生产环境一致 |
@@ -135,7 +136,19 @@ PRD 写明「首期仅原生双端」，此处定义为 **交付到 App Store / 
 - 微信 SDK、相机、推送均有成熟 RN 桥接；性能瓶颈仅在养成全屏动画，可用 Reanimated + 原生 Lottie 优化
 - 若 v2.0 某模块性能不达标，可局部 Native Module 替换，无需全盘重写
 
-### 2.3 为何不用微服务
+### 2.4 微信小程序：为何选 Taro
+
+| 维度 | Taro | 原生小程序 (WXML) | uni-app |
+|------|------|-------------------|---------|
+| 语法 | **React + TS**（与 App/后端同栈） | WXML/WXSS/JS | Vue 为主 |
+| Monorepo | 直接 import `packages/*` | 需复制或构建桥接 | 部分支持 |
+| 团队学习 | App 已用 RN+React，**零额外框架** | 需维护第二套 UI 范式 | 需学 Vue |
+| 编译 | 编译为 `weapp` 代码上传微信 | 原生 | 编译为 weapp |
+| MVP 目标 | 仅 `weapp` 一端 | 仅 weapp | 多端但耦合 |
+
+**结论：** Taro 让小程序与 App 共享 React 思维与 TS 类型，业务规则包（能量、成就）零重复；UI 层因平台差异仍分端实现，但 API Client、类型、常量完全复用。
+
+### 2.5 为何不用微服务
 
 | 维度 | 模块化单体 | 微服务 |
 |------|------------|--------|
@@ -717,7 +730,8 @@ PR → lint + test (game-rules 必过) + typecheck
 ```
 nidong/                          # 仓库根目录
 ├── apps/
-│   ├── mobile/                  # Expo React Native
+│   ├── mobile/                  # Expo React Native（iOS/Android）
+│   ├── miniprogram/             # Taro 3 微信小程序
 │   └── api/                     # NestJS
 ├── packages/
 │   ├── shared-types/
@@ -741,9 +755,10 @@ nidong/                          # 仓库根目录
 | **S1 关系链** | 1.5 周 | 绑定、邀请码、Deep Link、onboarding |
 | **S2 核心业务** | 2 周 | 目标 CRUD、打卡、图片上传 |
 | **S3 游戏化** | 2 周 | 能量引擎、养成 UI、成就、升级动画 |
-| **S4 看板与推送** | 1 周 | Dashboard 聚合、极光 Push |
-| **S5 打磨上线** | 1.5 周 | 埋点、测试、商店物料、备案 |
-| **合计 MVP** | **≈ 9 周** | v1.0 可提审 |
+| **S4 看板与触达** | 1.5 周 | Dashboard 聚合；极光 Push + 小程序订阅消息 |
+| **S4b 小程序** | 2 周 | Taro 五 Tab 与 App 功能对齐；分享/scene 绑定 |
+| **S5 三端联调上线** | 1.5 周 | 埋点、跨端测试、App 提审 + 小程序提审 |
+| **合计 MVP** | **≈ 9–10 周** | v1.0 三端可上线 |
 
 ---
 
@@ -753,7 +768,7 @@ nidong/                          # 仓库根目录
 
 | 版本 | 架构变化 |
 |------|----------|
-| **v1.0 MVP** | 单体 API + 规则包 + RN 客户端 |
+| **v1.0 MVP** | 单体 API + 规则包 + RN App + **Taro 小程序** |
 | **v1.1** | 加 `subscription`、`reward`、`nudge` 模块；手机号登录 |
 | **v1.2** | 周复盘离线生成；可选 WebSocket 实时看板 |
 | **v2.0** | 读写分离；HealthKit 同步 Worker；考虑 Flutter 局部重写养成场景 |
